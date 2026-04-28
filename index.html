@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mere Sukoon Ke Liye ❤️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Lora:italic,wght@400;700&family=Montserrat:wght@300;600&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: #020005;
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #canvas { position: fixed; top: 0; left: 0; z-index: -1; pointer-events: none; }
+
+        .main-wrapper {
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        .level-indicator {
+            font-size: 0.6rem;
+            letter-spacing: 6px;
+            color: #ff3366;
+            text-transform: uppercase;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #ff3366;
+        }
+
+        .nickname-header {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: #ff3366;
+            margin-bottom: 15px;
+            display: block;
+            text-shadow: 0 0 20px rgba(255, 51, 102, 0.6);
+        }
+
+        .message-content {
+            font-family: 'Lora', serif;
+            font-size: 1.25rem;
+            line-height: 1.9;
+            color: #fce4ec;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-style: italic;
+            padding: 20px;
+            animation: textFade 1.2s ease;
+            text-shadow: 2px 2px 20px rgba(0,0,0,1);
+        }
+
+        .btn-evolve {
+            background: transparent;
+            color: #fff;
+            border: 1px solid #ff3366;
+            padding: 15px 45px;
+            border-radius: 100px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: 0.5s;
+            letter-spacing: 2px;
+            box-shadow: 0 0 15px rgba(255, 51, 102, 0.2);
+        }
+
+        .btn-evolve:hover {
+            background: #ff3366;
+            box-shadow: 0 0 30px rgba(255, 51, 102, 0.6);
+        }
+
+        .magic-particle {
+            position: absolute;
+            pointer-events: none;
+            background: #ff3366;
+            border-radius: 50%;
+        }
+
+        @keyframes textFade { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .hidden { display: none !important; }
+        
+        .special-final { font-size: 3rem; animation: heartbeat 1.5s infinite; }
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div id="intro" class="main-wrapper">
+        <span class="nickname-header">Meri Biwi jii ❤️</span>
+        <div class="message-content">
+            Aap janti hain? Aaj ka ye safar thoda zyada lamba hai... kyunki meri mohabbat ko bayan karne ke liye panna kam padh jate hain. <br><br>
+            Aapki muskurahat mere liye sabse badi jeet hai. Taiyaar hain na? ✨
+        </div>
+        <button class="btn-evolve" onclick="startJourney()">Safar Shuru Karein 🌌</button>
+    </div>
+
+    <div id="journey-ui" class="main-wrapper hidden">
+        <div class="level-indicator" id="lvl-txt">Level 1 / 20</div>
+        <div id="msg-render">
+            <span class="nickname-header" id="nick-box"></span>
+            <div class="message-content" id="msg-box"></div>
+        </div>
+        <button class="btn-evolve" id="action-btn" onclick="nextFeeling()">Agla Ehsaas... 🕊️</button>
+    </div>
+
+    <script>
+        const layers = [
+            { n: "Meri Biwi jii ❤️", m: "Aap mere liye sirf ek insaan nahi, aap meri puri rooh ho. apke bina main ek pal bhi poora mehsoos nahi karta. Aapka hona hi mere sukoon ki wajah hai. 💍✨" },
+            { n: "Meri Gudiya ❤️", m: "Aapki wo bacho jaisi masoomiyat aur mujh par wo haq jatana... sach bataun? Mere din ki saari thakaan aapki ek aawaz sunte hi khatam ho jati hai. 🧸🍭💖" },
+            { n: "Meri Parvati ❤️", m: "Aap hamesha yaad rakhiye, aapka khayal rakhna meri priority nahi, mera farz hai. Jab aap apna dhyan nahi rakhti na, toh mujhe bahut gussa aata or mere dil ki dhadkan upar-neeche hone lagti hai. 🧪🫀⚠️" },
+            { n: "Meri Radha ❤️", m: "Duniya mein kitne bhi log kyu na ho, meri nazar hamesha aapko dhundti hai. Aap meri  'Radha' hain jiske bina ye Krishna adhura hai. 🦚🌸🙏" },
+            { n: "Meri Babu ❤️", m: "Aapka Baby ka 1st law: 'Biwi jii ki smile = Baby ki life'. Is law ko kabhi mat bhuliye, kyunki aapki udaasi mere saare circuits ko short kar deti hai. 🔌❌🥺" },
+            { n: "Meri Galaxy ❤️", m: "Aap mere andhere raaste ki wo sabse chamakti hui 'Galaxy' hain jo mujhe kabhi bhatakne nahi deti. Aap hi mera raasta hain aur aap hi meri manzil. 🌌🛤️✨" },
+            { n: "Meri Jaan ❤️", m: "Aap janti hain? Jab aap mujhse naraz hoti hain, toh ye poori duniya mujhe fiki lagne lagti hai. Please kabhi mujhse door mat hona, aapke bina main kuch bhi nahi. 🥺🫂🔒" },
+            { n: "Meri Biwi jii ❤️", m: "Aapki respect mere liye sabse upar hai. Aapne mujhe wo banaya hai jo main aaj hoon. Meri har ek cheez ke peeche sirf aur sirf aapka saath hai. 🏆💍🙌" },
+            { n: "Meri Gudiya ❤️", m: "Main wada karta hoon, main aapke har aansu ko muskurahat mein badal dunga. Aapko dukh dena matlab khud ko zinda jalana hai. Aap hamesha mere dil ki rani rahengi. 👑🌹💖" },
+            { n: "Meri Radha ❤️", m: "Aapka mujh par wo bharosa hi meri sabse badi taqat hai. Main kabhi wo bharosa tootne nahi dunga. Aap hamesha meri izzat aamanat rahengi. 🛡️💎🤝" },
+            { n: "Babu ❤️", m: "Jab aap mere saath hoti hain, toh mujhe ekdam sukoon lagta hai. Aapki baaton mein jo sukoon hai, wo duniya ki kisi cheez mein nahi. 🕊️💰❌" },
+            { n: "Meri Parvati ❤️", m: "Aapki aankhein... unmein mujhe apna pura jahan dikhta hai. Ek aisa jahan jahan sirf hum dono hon aur dher saara pyar ho. 👁️💭🫂" },
+            { n: "Meri Galaxy ❤️", m: "Aap mere liye wo 'Kitab' hain jise main har janam mein padhunga. Har panna aapki khoobsurati aur sachaai se bhara hua hai. 📖🌸✨" },
+            { n: "Meri Gudiya ❤️", m: "Aapki choti-choti khushiyan hi mera maqsad hain. Aapka mere liye itna kuch karna, meri har choti baat ka dhyan rakhna... main kitna lucky hoon! 🥺🍀🎁" },
+            { n: "Meri Biwi jii ❤️", m: "Aap mere liye wo dua hain jo qubool ho chuki hai. Ab upar wale se aur kuch nahi maangna, bas aapka hamesha saath chahiye or apka khayal rakhna or safe rakhna. 🙏🔒💖" },
+            { n: "Meri Jaan ❤️", m: "Aapka gussa bhi mujhe bahut pyara lagta hai, kyunki usme bhi mere liye fikr hoti hai. Aapki har ada par main fida hoon. 🥰🔥💞" },
+            { n: "Meri Radha ❤️", m: "Hamesha yaad rakhiye, aapka ye Baby sirf aur sirf aapka hai. Meri har saans par sirf aapka naam likha hai. 💍✍️🫀" },
+            { n: "Meri Babu ❤️", m: "Jab hum saath hote hain na, toh waqt jaise ruk jata hai. Main chahta hoon wo lamhe kabhi khatam hi na hon. Aap mera sabse khoobsurat khwaab hain jo hakikat ban chuku aaadha or jaldi hi puri bhi ho jayegi. ⏳💭🌈" },
+            { n: "The Second Last Secret... 🤫❤️", m: "Aap janti hain meri sabse badi khwahish kya hai? Ki jab meri aakhri saans ho, toh mera hath aapke hath mein ho aur mere samne sirf aapka chehra ho. Aap meri zindagi ki shuruat hain aur aap hi mera anjaam. 💍🤝♾️" },
+            { n: "The Final Truth: Infinite Love ❤️", m: "10th May ko aapka janamdin hai, par mere liye wo din hai jab meri duniya mukammal hui thi. Aap sirf ek insaan nahi, meri zindagi ka Oxygen hain. I Love You Infinite, Meri Biwi jii, Meri Radha, Meri Gudiya! 🎂🎁💎💍👑" }
+        ];
+
+        let step = 0;
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function startJourney() {
+            document.getElementById('intro').classList.add('hidden');
+            document.getElementById('journey-ui').classList.remove('hidden');
+            initEffect();
+            nextFeeling();
+        }
+
+        function nextFeeling() {
+            if (step < layers.length) {
+                const data = layers[step];
+                document.getElementById('lvl-txt').innerText = `Deep Level ${step + 1} / ${layers.length}`;
+                document.getElementById('nick-box').innerText = data.n;
+                document.getElementById('msg-box').innerHTML = data.m;
+                
+                burstMagic();
+                step++;
+
+                if (step === layers.length) {
+                    document.getElementById('action-btn').innerText = "Hamesha Ke Liye Aapka... ❤️";
+                    document.getElementById('action-btn').style.borderColor = "gold";
+                }
+            } else {
+                showFinalCelebration();
+            }
+        }
+
+        function initEffect() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            for(let i=0; i<100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 2,
+                    vx: Math.random() * 0.5 - 0.25,
+                    vy: Math.random() * 0.5 - 0.25
+                });
+            }
+            animate();
+        }
+
+        function animate() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            ctx.fillStyle = "rgba(255, 51, 102, 0.5)";
+            particles.forEach(p => {
+                p.x += p.vx; p.y += p.vy;
+                if(p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if(p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+                ctx.fill();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        function burstMagic() {
+            for(let i=0; i<20; i++) {
+                const p = document.createElement('div');
+                p.className = 'magic-particle';
+                p.style.width = p.style.height = Math.random() * 8 + 'px';
+                p.style.left = '50%'; p.style.top = '50%';
+                p.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 70%)`;
+                document.body.appendChild(p);
+                
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 150 + 50;
+                
+                p.animate([
+                    { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+                    { transform: `translate(${Math.cos(angle)*velocity}px, ${Math.sin(angle)*velocity}px) scale(0)`, opacity: 0 }
+                ], { duration: 1000, easing: 'ease-out' }).onfinish = () => p.remove();
+            }
+        }
+
+        function showFinalCelebration() {
+            const ui = document.getElementById('journey-ui');
+            ui.innerHTML = `
+                <div class="special-final">💖</div>
+                <h1 class="nickname-header" style="font-size:3rem;">Happy Advance Birthday!</h1>
+                <p class="message-content" style="text-align:center;">
+                    Meri Biwi jii, Meri Gudiya... ❤️<br>
+                    Aapka ye 'Baby' aapse wada karta hai ki har janam mein,<br>
+                    har raste par, main sirf aapka hi rahungaa.<br><br>
+                    <b>I LOVE YOU TO THE INFINITY AND BEYOND! 💍💎👑</b>
+                </p>
+                <div style="font-size:2rem; margin-top:30px;">🌸🧸🎀🌸</div>
+            `;
+            setInterval(burstMagic, 400);
+        }
+    </script>
+</body>
+</html>
